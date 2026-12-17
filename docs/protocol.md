@@ -53,9 +53,13 @@ each file's blob id (`state`).
    - files Super Productivity wrote outside a cycle (its sync at start
      and before it quits, a click on its sync button) → one commit on
      top, `main` moved forward (`force: false`);
-   - `day-planner` ahead of `main` → its files into the folder, `main`
-     moved to it (`took` = commits); behind or equal → delivered; apart →
-     `stale`, left alone.
+   - `day-planner` ahead of `main` → `main` moved to it, then its files
+     into the folder (`took` = commits); in this order, so a failed move
+     leaves the folder as it was and the next cycle tries again, and a
+     failed folder write after the move is taken as "`main` moved, folder
+     unchanged"; GitHub refusing the move (422, someone moved `main`) →
+     `diverged`; behind or equal → delivered; apart → `stale`, left
+     alone.
 2. **Super Productivity's sync** (`PluginAPI.triggerSync()`, awaited):
    it reads the folder as Day Planner left it, applies Day Planner's ops
    like those of any other client and writes its own.

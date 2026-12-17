@@ -102,8 +102,17 @@ async function cyclePrepare(ctx) {
     const compared = await github.compare(state.commit, handoff);
     if (compared.status === 'ahead') {
       const files = await github.files(handoff);
+      // Move main first: if the move fails, the folder still matches
+      // `state` and the next cycle tries again. If the folder write fails
+      // after the move, the next cycle finds main moved and the folder
+      // unchanged and takes main's files.
+      try {
+        await github.moveBranch(CYCLE_MAIN, handoff);
+      } catch (error) {
+        if (error.code === 'conflict') throw cycleFail('diverged'); // someone else moved main
+        throw error;
+      }
       await cycleCheckout(ctx, local, files);
-      await github.moveBranch(CYCLE_MAIN, handoff);
       state = { ...state, commit: handoff, files: { ...files } };
       result.took = compared.aheadBy || 1;
     } else if (compared.status === 'diverged') {
