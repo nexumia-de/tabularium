@@ -53,13 +53,23 @@ each file's blob id (`state`).
    - files Super Productivity wrote outside a cycle (its sync at start
      and before it quits, a click on its sync button) → one commit on
      top, `main` moved forward (`force: false`);
-   - `day-planner` ahead of `main` → `main` moved to it, then its files
-     into the folder (`took` = commits); in this order, so a failed move
-     leaves the folder as it was and the next cycle tries again, and a
-     failed folder write after the move is taken as "`main` moved, folder
-     unchanged"; GitHub refusing the move (422, someone moved `main`) →
-     `diverged`; behind or equal → delivered; apart → `stale`, left
-     alone.
+   - `day-planner` ahead of `main` → its files downloaded, the folder
+     checked, `main` moved to it, then its files into the folder
+     (`took` = commits); in this order, so a failed move leaves the
+     folder as it was and the next cycle tries again, and a failed folder
+     write after the move is taken as "`main` moved, folder unchanged";
+     GitHub refusing the move (422, someone moved `main`) → `diverged`;
+     behind or equal → delivered; apart → `stale`, left alone.
+   - The folder is never written over what Super Productivity wrote
+     during prepare (its sync button, its sync before quitting): the
+     listing keeps each file's `mtimeMs` and size, and the folder check
+     and the write script compare them before replacing or removing a
+     file; one that changed or appeared stops the cycle
+     (`folder-changed`) with nothing written. The next cycle commits
+     Super Productivity's write outside Git Sync and reports the
+     hand-over `stale`. A write in the moment between the
+     check and the write (during the move of `main`) is not overwritten either,
+     but the next cycle then stops at `diverged`.
 2. **Super Productivity's sync** (`PluginAPI.triggerSync()`, awaited):
    it reads the folder as Day Planner left it, applies Day Planner's ops
    like those of any other client and writes its own.
@@ -101,6 +111,8 @@ detected as `diverged` or `push-rejected`, never overwritten.
 
 `not-set-up`, `no-folder`, `token-refused`, `forbidden`, `not-found`,
 `unreachable`, `server`, `both-have-data`, `diverged`, `push-rejected`,
+`folder-changed` (Super Productivity wrote into the folder during
+prepare; the next cycle takes it), `folder-not-writable`,
 `node` (Super Productivity did not run a folder script: no consent, or
 not the desktop app), `error`. The plugin shows one snack per new code; the
 settings page shows the last result.
