@@ -30,6 +30,7 @@ const MESSAGES = {
   'both-have-data': 'Git Sync: the folder and the repository both hold different data; empty one of them.',
   diverged: 'Git Sync: main in the repository moved on without this computer. Nothing was sent.',
   'push-rejected': 'Git Sync: the repository changed meanwhile; the next sync tries again.',
+  'folder-changed': 'Git Sync: Super Productivity wrote into the sync folder meanwhile; the next sync takes it.',
   node: 'Git Sync: Super Productivity did not run the folder step (allow it for this plugin).',
   error: 'Git Sync: the sync failed.',
 };

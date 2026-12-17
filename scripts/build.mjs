@@ -50,7 +50,7 @@ export function buildIndexHtml() {
 // The engine's functions with `api` as PluginAPI, for tests and for the
 // end-to-end test in Day Planner's repository (scripts/host.mjs).
 export function loadEngine(api) {
-  const names = ['cyclePrepare', 'cycleFinish', 'folderList', 'folderWrite', 'folderHome', 'folderRun',
+  const names = ['cyclePrepare', 'cycleFinish', 'folderList', 'folderCheck', 'folderWrite', 'folderHome', 'folderRun',
     'githubClient', 'githubRepositories', 'githubCreateIssue', 'blobSha', 'FOLDER_SCRIPTS',
     'reportBody', 'reportLabels', 'reportFormUrl', 'reportDevice', 'feedbackMessage', 'REPORT_MAX_URL'];
   return new Function('PluginAPI', `${engineSource()}\nreturn { ${names.join(', ')} };`)(api);

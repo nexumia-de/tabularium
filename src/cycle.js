@@ -25,16 +25,23 @@ const cycleSame = (a, b) => Object.keys(cycleDiff(a, b)).length === 0;
 async function cycleLocal(ctx) {
   const listed = await folderList(ctx.folder);
   if (listed.missing) throw cycleFail('no-folder');
-  return { files: listed.files, shas: await blobShas(listed.files) };
+  return { files: listed.files, stats: listed.stats || {}, shas: await blobShas(listed.files) };
 }
 
-// Makes the folder hold the commit's files: downloads what differs.
-async function cycleCheckout(ctx, local, target) {
+// Makes the folder hold the commit's files: downloads what differs. A
+// file that is no longer as listed in `local` (Super Productivity wrote
+// meanwhile) stops it with `folder-changed` before anything is written;
+// `before` (moving main) runs only after that check.
+async function cycleCheckout(ctx, local, target, before = async () => {}) {
   const changes = {};
+  const expected = {};
   for (const [name, sha] of Object.entries(cycleDiff(local.shas, target))) {
     changes[name] = sha === null ? null : await ctx.github.blob(sha);
+    expected[name] = local.stats[name] || null;
   }
-  await folderWrite(ctx.folder, changes);
+  await folderCheck(ctx.folder, expected);
+  await before();
+  await folderWrite(ctx.folder, changes, expected);
   return Object.keys(changes).length;
 }
 
@@ -102,17 +109,19 @@ async function cyclePrepare(ctx) {
     const compared = await github.compare(state.commit, handoff);
     if (compared.status === 'ahead') {
       const files = await github.files(handoff);
-      // Move main first: if the move fails, the folder still matches
-      // `state` and the next cycle tries again. If the folder write fails
-      // after the move, the next cycle finds main moved and the folder
-      // unchanged and takes main's files.
-      try {
-        await github.moveBranch(CYCLE_MAIN, handoff);
-      } catch (error) {
-        if (error.code === 'conflict') throw cycleFail('diverged'); // someone else moved main
-        throw error;
-      }
-      await cycleCheckout(ctx, local, files);
+      // Check the folder, move main, then write the folder: if the check
+      // or the move fails, the folder still matches `state` and the next
+      // cycle tries again. If the folder write fails after the move, the
+      // next cycle finds main moved and the folder unchanged and takes
+      // main's files.
+      await cycleCheckout(ctx, local, files, async () => {
+        try {
+          await github.moveBranch(CYCLE_MAIN, handoff);
+        } catch (error) {
+          if (error.code === 'conflict') throw cycleFail('diverged'); // someone else moved main
+          throw error;
+        }
+      });
       state = { ...state, commit: handoff, files: { ...files } };
       result.took = compared.aheadBy || 1;
     } else if (compared.status === 'diverged') {

@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-17
+* **Fix** a hand-over overwriting Super Productivity's write ([#10](https://github.com/nexumia-de/tabularium/issues/10)): prepare replaced folder files from a listing made before several GitHub requests, so an upload Super Productivity made meanwhile (its sync button, its sync before quitting) was lost silently. The `list` script now returns each file's `mtimeMs` and size; a new `check` script and the `write` script compare them before replacing or removing a file and throw `folder-changed` ([protocol](protocol.md#error-codes), new snack). The hand-over checks the folder before it moves `main`. Tests: `test/cycle.test.mjs`, "Super Productivity writing into the folder during prepare…" (failed before: the folder held Day Planner's file) and "the folder write refuses…".
 * **Fix** a failed hand-over move ([#9](https://github.com/nexumia-de/tabularium/issues/9)): prepare wrote `day-planner`'s files into the folder before moving `main`; when the move failed, the next cycle committed them as "outside Git Sync" and reported the delivered hand-over as stale, so Day Planner sent it again. `main` is now moved first, then the folder written ([protocol](protocol.md)); a 422 on that move is `diverged` instead of the unknown code `conflict`. Test: `test/cycle.test.mjs`, "a failed hand-over move…" (failed on b378c8e: the folder held the hand-over after the failed move).
 
 ## 2026-11-22

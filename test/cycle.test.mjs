@@ -229,3 +229,44 @@ test('a failed hand-over move leaves the folder alone; the next cycle takes it, 
   assert.equal(read(env.folder), 'v1+phone');
   assert.equal(env.remote(), 'v1+phone');
 });
+
+test('Super Productivity writing into the folder during prepare is never overwritten', async (t) => {
+  const env = await setup(t);
+  write(env.folder, 'v1');
+  const ctx = env.device();
+  await cycle(env, ctx);
+  env.phoneSends('v1+phone');
+  const real = ctx.github.files;
+  let calls = 0;
+  ctx.github.files = async (commit) => {
+    // The second call reads the hand-over; Super Productivity syncs meanwhile.
+    if (++calls === 2) write(env.folder, 'v1+sp+longer');
+    return real(commit);
+  };
+  await assert.rejects(env.engine.cyclePrepare(ctx), { code: 'folder-changed' });
+  assert.equal(read(env.folder), 'v1+sp+longer');
+  // The next cycle commits Super Productivity's write; the hand-over is stale.
+  ctx.github.files = real;
+  const { prepared } = await cycle(env, ctx);
+  assert.deepEqual([prepared.committedOutside, prepared.took, prepared.stale], [true, 0, true]);
+  assert.equal(env.remote(), 'v1+sp+longer');
+});
+
+test('the folder write refuses files that changed or appeared since the listing', async (t) => {
+  const env = await setup(t);
+  write(env.folder, 'v1');
+  const listed = await env.engine.folderList(env.folder);
+  write(env.folder, 'v1+sp+longer');
+  const changes = { 'sync-data.json': Buffer.from('dp').toString('base64') };
+  await assert.rejects(env.engine.folderWrite(env.folder, changes, { 'sync-data.json': listed.stats['sync-data.json'] }), {
+    code: 'folder-changed',
+  });
+  write(env.folder, 'new', 'other.json');
+  await assert.rejects(env.engine.folderWrite(env.folder, { 'other.json': null }, { 'other.json': null }), {
+    code: 'folder-changed',
+  });
+  assert.deepEqual([read(env.folder), read(env.folder, 'other.json')], ['v1+sp+longer', 'new']);
+  const now = await env.engine.folderList(env.folder);
+  await env.engine.folderWrite(env.folder, changes, { 'sync-data.json': now.stats['sync-data.json'] });
+  assert.equal(read(env.folder), 'dp');
+});
