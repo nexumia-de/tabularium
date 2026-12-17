@@ -205,3 +205,27 @@ test('the repository list for the guided setup', async (t) => {
   await assert.rejects(env.engine.githubRepositories('wrong', env.github.api), { code: 'token-refused' });
   assert.ok(existsSync(env.folder));
 });
+
+test('a failed hand-over move leaves the folder alone; the next cycle takes it, not stale', async (t) => {
+  const env = await setup(t);
+  write(env.folder, 'v1');
+  const ctx = env.device();
+  await cycle(env, ctx);
+  env.phoneSends('v1+phone');
+  const real = ctx.github.moveBranch;
+  const failing = (code) => async () => {
+    throw Object.assign(new Error(code), { code });
+  };
+  ctx.github.moveBranch = failing('unreachable');
+  await assert.rejects(env.engine.cyclePrepare(ctx), { code: 'unreachable' });
+  assert.equal(read(env.folder), 'v1');
+  // GitHub refuses the move (422): someone else moved main.
+  ctx.github.moveBranch = failing('conflict');
+  await assert.rejects(env.engine.cyclePrepare(ctx), { code: 'diverged' });
+  assert.equal(read(env.folder), 'v1');
+  ctx.github.moveBranch = real;
+  const { prepared } = await cycle(env, ctx);
+  assert.deepEqual([prepared.committedOutside, prepared.took, prepared.stale], [false, 1, false]);
+  assert.equal(read(env.folder), 'v1+phone');
+  assert.equal(env.remote(), 'v1+phone');
+});
