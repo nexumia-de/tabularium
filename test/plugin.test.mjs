@@ -101,7 +101,11 @@ test('a cycle: prepare, Super Productivity sync, finish; requests during one run
   const first = env.api.message({ type: 'sync' });
   const second = env.api.message({ type: 'sync' });
   await Promise.all([first, second]);
-  await new Promise((r) => setTimeout(r, 300));
+  // Both requests await the first cycle, not the one it queues.
+  await t.waitFor(async () => {
+    const { running } = await env.api.message({ type: 'get' });
+    assert.equal(running, false);
+  }, { timeout: 5000 });
   assert.deepEqual(env.calls, ['sync', 'sync', 'sync']);
   assert.equal(readFileSync(join(folder, 'sync-data.json'), 'utf8'), 'v3');
   assert.equal(remote(env), 'v3');

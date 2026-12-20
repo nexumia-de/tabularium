@@ -80,7 +80,10 @@ each file's blob id (`state`).
 Triggers: a timer (5 minutes by default), window focus and 20 s after a
 local data change (both at most once a minute), Sync Now, and once 30 s
 after start (after Super Productivity's own start-up sync). One cycle
-at a time; a request during a cycle runs one more afterwards.
+at a time; a request during a cycle runs one more afterwards. Both
+requests wait for the current cycle. The queued cycle can still be
+running when they return; the page's `get` message reports `running`
+until that cycle finishes.
 
 # Stale hand-overs
 
