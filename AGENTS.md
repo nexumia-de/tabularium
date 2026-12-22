@@ -39,4 +39,6 @@ a real Super Productivity runs in pensum's `real-app` job
 
 A tag `v<version>` matching `src/manifest.json` runs the release
 workflow (plugin ZIP on the tag's GitHub release, made by hand or by
-the workflow). The owner tags releases; agents do not.
+the workflow); with another version there the run stops without files.
+Only the firm (GitHub account `identical7`) tags releases: first merge the
+pull request that sets the version, then tag that merge commit on `main`.
