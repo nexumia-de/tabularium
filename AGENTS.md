@@ -31,7 +31,8 @@ GitHub. Not a GTK app. Knowledge of this repository: [docs/index.md](docs/index.
 
 ## Before committing
 
-`npm run check` (syntax, tests, build) passes; the end-to-end test with
+`scripts/check.sh` (Node version, then `npm run check`: syntax, tests,
+build) passes; CI's `check` job runs the same. The end-to-end test with
 a real Super Productivity runs in pensum's `real-app` job
 (`tests/real_app/run_sync.sh`, scenario git).
 

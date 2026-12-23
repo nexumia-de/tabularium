@@ -62,14 +62,15 @@ sent ([details](docs/feedback.md)).
 ## Develop
 
 ```sh
-npm run check
+scripts/check.sh
 ```
 
-Runs the tests (the cycle and plugin.js against a GitHub stand-in on a
-real bare repository and a stand-in for Super Productivity's plugin host,
-`scripts/host.mjs`) and writes `dist/tabularium-<version>.zip`. The
-end-to-end test with a real Super Productivity and Day Planner runs in
-Day Planner's repository (`tests/real_app/run_sync.sh`, scenario git).
+Needs Node 22 and `git`, nothing to install. Runs the tests (the cycle
+and plugin.js against a GitHub stand-in on a real bare repository and a
+stand-in for Super Productivity's plugin host, `scripts/host.mjs`) and
+writes `dist/tabularium-<version>.zip`. The end-to-end test with a real
+Super Productivity and Day Planner runs in Day Planner's repository
+(`tests/real_app/run_sync.sh`, scenario git).
 
 ## Support
 
