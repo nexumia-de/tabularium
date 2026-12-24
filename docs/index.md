@@ -7,7 +7,8 @@ okf_version: "0.2"
 [Open Knowledge Format](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
 (OKF v0.2) bundle of Git Sync, the Super Productivity plugin. Shared
 knowledge lives in [../../phosh-toolkit/docs/index.md](../../phosh-toolkit/docs/index.md).
-Change history is in [log.md](log.md).
+Change history is in [log.d/](log.d/), one file per entry, and up to
+2026-12-22 in [log.md](log.md).
 
 # Git Sync
 

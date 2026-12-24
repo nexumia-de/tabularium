@@ -1,0 +1,1 @@
+* **Test** [#13](https://github.com/nexumia-de/tabularium/issues/13): wait for the queued [cycle](../protocol.md) to finish in `test/plugin.test.mjs` instead of assuming 300 ms is enough for the final write.

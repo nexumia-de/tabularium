@@ -1,7 +1,7 @@
 # Directory Update Log
 
-## 2026-12-20
-* **Test** [#13](https://github.com/nexumia-de/tabularium/issues/13): wait for the queued [cycle](protocol.md) to finish in `test/plugin.test.mjs` instead of assuming 300 ms is enough for the final write.
+## 2026-12-22
+* **Update** `AGENTS.md`, "Releases": the firm tags releases, no longer the owner, as the shared rules say since nexumia-de/phosh-toolkit#139 (nexumia-de/phosh-toolkit#140). The version pull request is merged first and its merge commit tagged, because the release run stops when the tag and `src/manifest.json` differ.
 
 ## 2026-12-17
 * **Fix** a hand-over overwriting Super Productivity's write ([#10](https://github.com/nexumia-de/tabularium/issues/10)): prepare replaced folder files from a listing made before several GitHub requests, so an upload Super Productivity made meanwhile (its sync button, its sync before quitting) was lost silently. The `list` script now returns each file's `mtimeMs` and size; a new `check` script and the `write` script compare them before replacing or removing a file and throw `folder-changed` ([protocol](protocol.md#error-codes), new snack). The hand-over checks the folder before it moves `main`. Tests: `test/cycle.test.mjs`, "Super Productivity writing into the folder during prepare…" (failed before: the folder held Day Planner's file) and "the folder write refuses…".
